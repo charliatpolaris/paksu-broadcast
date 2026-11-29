@@ -17,6 +17,7 @@ export async function GET() {
         CASE
           WHEN l1.status = 'Konfirmasi Tidak Bisa Hadir' THEN 'Dilewati (Tidak Hadir di Wave 1)'
           WHEN l1.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 1)'
+          WHEN COALESCE(l2.status, 'Belum Terkirim') = 'Belum Terkirim' AND l1.status = 'Konfirmasi Hadir' THEN 'Konfirmasi Hadir'
           ELSE COALESCE(l2.status, 'Belum Terkirim')
         END as status_wave2,
         COALESCE(l2.notes, '') as catatan_wave2,
@@ -25,6 +26,7 @@ export async function GET() {
           WHEN l1.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 1)'
           WHEN l2.status = 'Konfirmasi Tidak Bisa Hadir' THEN 'Dilewati (Tidak Hadir di Wave 2)'
           WHEN l2.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 2)'
+          WHEN COALESCE(l3.status, 'Belum Terkirim') = 'Belum Terkirim' AND (l2.status = 'Konfirmasi Hadir' OR l1.status = 'Konfirmasi Hadir') THEN 'Konfirmasi Hadir'
           ELSE COALESCE(l3.status, 'Belum Terkirim')
         END as status_wave3,
         COALESCE(l3.notes, '') as catatan_wave3

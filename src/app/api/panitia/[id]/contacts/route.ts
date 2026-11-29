@@ -37,7 +37,16 @@ export async function GET(
         r.phone_clean,
         r.assigned_committee_id,
         COALESCE(l.id, 0) as log_id,
-        COALESCE(l.status, 'Belum Terkirim') as status,
+        COALESCE(
+          NULLIF(l.status, 'Belum Terkirim'),
+          (
+            SELECT prev_l.status FROM broadcast_logs prev_l
+            WHERE prev_l.recipient_id = r.id AND prev_l.wave_id < $2 AND prev_l.status = 'Konfirmasi Hadir'
+            ORDER BY prev_l.wave_id ASC LIMIT 1
+          ),
+          l.status,
+          'Belum Terkirim'
+        ) as status,
         COALESCE(l.notes, '') as notes,
         l.sent_at,
         l.updated_at
@@ -55,23 +64,38 @@ export async function GET(
 
     // Also get quick stats for this panitia for this wave (only for active eligible recipients)
     const statsRes = await query(`
+      WITH wave_contacts AS (
+        SELECT 
+          r.id,
+          COALESCE(
+            NULLIF(l.status, 'Belum Terkirim'),
+            (
+              SELECT prev_l.status FROM broadcast_logs prev_l
+              WHERE prev_l.recipient_id = r.id AND prev_l.wave_id < $2 AND prev_l.status = 'Konfirmasi Hadir'
+              ORDER BY prev_l.wave_id ASC LIMIT 1
+            ),
+            l.status,
+            'Belum Terkirim'
+          ) as status
+        FROM recipients r
+        LEFT JOIN broadcast_logs l ON l.recipient_id = r.id AND l.wave_id = $2
+        WHERE r.assigned_committee_id = $1
+          AND NOT EXISTS (
+            SELECT 1 FROM broadcast_logs prev_l
+            WHERE prev_l.recipient_id = r.id
+              AND prev_l.wave_id < $2
+              AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
+          )
+      )
       SELECT 
-        COUNT(r.id)::int as total,
-        COUNT(CASE WHEN l.status != 'Belum Terkirim' AND l.status IS NOT NULL THEN 1 END)::int as done,
-        COUNT(CASE WHEN l.status = 'Konfirmasi Hadir' THEN 1 END)::int as hadir,
-        COUNT(CASE WHEN l.status = 'Konfirmasi Tidak Bisa Hadir' THEN 1 END)::int as tidak_hadir,
-        COUNT(CASE WHEN l.status = 'Terkirim Tidak Ada Respond' THEN 1 END)::int as no_respon,
-        COUNT(CASE WHEN l.status = 'Tidak Terkirim' THEN 1 END)::int as gagal,
-        COUNT(CASE WHEN l.status = 'Belum Terkirim' OR l.status IS NULL THEN 1 END)::int as belum_kirim
-      FROM recipients r
-      LEFT JOIN broadcast_logs l ON l.recipient_id = r.id AND l.wave_id = $2
-      WHERE r.assigned_committee_id = $1
-        AND NOT EXISTS (
-          SELECT 1 FROM broadcast_logs prev_l
-          WHERE prev_l.recipient_id = r.id
-            AND prev_l.wave_id < $2
-            AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
-        )
+        COUNT(id)::int as total,
+        COUNT(CASE WHEN status != 'Belum Terkirim' AND status IS NOT NULL THEN 1 END)::int as done,
+        COUNT(CASE WHEN status = 'Konfirmasi Hadir' THEN 1 END)::int as hadir,
+        COUNT(CASE WHEN status = 'Konfirmasi Tidak Bisa Hadir' THEN 1 END)::int as tidak_hadir,
+        COUNT(CASE WHEN status = 'Terkirim Tidak Ada Respond' THEN 1 END)::int as no_respon,
+        COUNT(CASE WHEN status = 'Tidak Terkirim' THEN 1 END)::int as gagal,
+        COUNT(CASE WHEN status = 'Belum Terkirim' OR status IS NULL THEN 1 END)::int as belum_kirim
+      FROM wave_contacts
     `, [committeeId, waveId]);
 
     // Count contacts excluded from previous waves
