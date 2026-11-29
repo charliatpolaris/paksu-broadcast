@@ -119,10 +119,6 @@ Mengingatkan kembali undangan Ibadah Natal Keluarga Besar PAKSU yang akan diadak
 📍 *Gedung Seminar AB UKI Jakarta Timur*
 🎙️ *Pdt. Alex Nanlohy* ("CHRIST'S AMBASSADOR")
 
-Untuk keperluan pendataan tempat dan konsumsi, apakah Kak/Bang {nama} sudah bisa memastikan kehadirannya?
-
-Bisa mohon info balasan kehadirannya ya Kak/Bang. Terima kasih banyak atas perhatian dan waktunya! 🙏✨
-
 Salam kasih,
 *{panitia}*
 Panitia Natal PAKSU 2026"""
