@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Send, Phone, Search, Copy, Check, MessageSquare, 
-  ChevronDown, ChevronUp, RefreshCw, UserCheck, Sparkles, CheckCircle2
+  ChevronDown, ChevronUp, RefreshCw, UserCheck, Sparkles, CheckCircle2, Info
 } from 'lucide-react';
 
 interface PanitiaMember {
@@ -353,6 +353,18 @@ export default function PanitiaView({
               <div className="font-semibold text-xs mt-0.5 truncate">Final Countdown</div>
             </button>
           </div>
+
+          {activeWave > 1 && (stats?.excluded || 0) > 0 && (
+            <div className="mt-3 p-3 bg-blue-50/80 border border-blue-200/70 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="font-semibold">{stats.excluded} jemaat otomatis dilewati pada Wave {activeWave}</span>
+                <p className="text-[11px] text-blue-700 mt-0.5 leading-relaxed">
+                  Jemaat yang telah Konfirmasi Tidak Hadir atau Gagal Terkirim pada gelombang sebelumnya tidak perlu dihubungi lagi.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Progress bar & Stat Chips */}

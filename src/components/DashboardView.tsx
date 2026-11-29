@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   BarChart3, Users, CheckCircle, Clock, XCircle, 
   Search, Download, RefreshCw, Send, ChevronDown, ChevronUp,
-  Award, Lock, ExternalLink
+  Award, Lock, ExternalLink, Info
 } from 'lucide-react';
 
 interface LeaderboardItem {
@@ -59,6 +59,7 @@ export default function DashboardView({
 
   const fetchDashboard = async (wave: number) => {
     setLoading(true);
+    setContactsCache({});
     try {
       const res = await fetch(`/api/dashboard?wave=${wave}`);
       const data = await res.json();
@@ -194,7 +195,8 @@ export default function DashboardView({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {dashboardData?.waves?.map((w: any) => {
               const isActive = selectedWave === w.id;
-              const wPercent = totalRecipients > 0 ? Math.round((w.sent_count / totalRecipients) * 100) : 0;
+              const wTarget = w.total_logs || totalRecipients;
+              const wPercent = wTarget > 0 ? Math.round((w.sent_count / wTarget) * 100) : 0;
               return (
                 <button
                   key={w.id}
@@ -217,13 +219,25 @@ export default function DashboardView({
                   <div className={`mt-2 text-xs flex items-center justify-between ${
                     isActive ? 'text-slate-300' : 'text-slate-500'
                   }`}>
-                    <span>{w.sent_count} / {totalRecipients} Terkirim</span>
+                    <span>{w.sent_count} / {wTarget} Terkirim</span>
                     <span>Hadir: <strong className={isActive ? 'text-emerald-300 font-bold' : 'text-emerald-700 font-bold'}>{w.hadir_count}</strong></span>
                   </div>
                 </button>
               );
             })}
           </div>
+
+          {selectedWave > 1 && (dashboardData?.totalExcluded || 0) > 0 && (
+            <div className="mt-3 p-3 bg-blue-50/80 border border-blue-200/70 rounded-xl text-xs text-blue-800 flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+              <div>
+                <span className="font-semibold">{dashboardData.totalExcluded} jemaat otomatis dilewati pada Wave {selectedWave}</span>
+                <p className="text-[11px] text-blue-700 mt-0.5 leading-relaxed">
+                  Jemaat yang telah Konfirmasi Tidak Hadir atau Gagal Terkirim pada gelombang sebelumnya otomatis tidak ditagihkan ke panitia.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -232,7 +246,13 @@ export default function DashboardView({
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
           <div className="text-xs text-slate-500 font-medium">Total Jemaat</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{totalRecipients}</div>
-          <div className="text-[11px] text-slate-400 mt-1">27 Panitia Ditugaskan</div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {selectedWave > 1 && (dashboardData?.totalExcluded || 0) > 0 ? (
+              <span className="text-blue-600 font-medium">+{dashboardData.totalExcluded} dilewati</span>
+            ) : (
+              '27 Panitia Ditugaskan'
+            )}
+          </div>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">

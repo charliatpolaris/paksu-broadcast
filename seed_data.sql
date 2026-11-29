@@ -41,7 +41,7 @@ INSERT INTO broadcast_waves (wave_number, title, scheduled_date, default_message
 
 Salam sejahtera dalam kasih Tuhan Yesus Kristus.
 
-Keluarga Besar Yayasan Perkumpulan Alumni Kristen Sumatera Utara (PAKSU) mengundang Kak/Bang {nama} untuk hadir bersama dalam:
+Keluarga Besar Yayasan Persekutuan Alumni Kristen Sumatera Utara (PAKSU) mengundang Kak/Bang {nama} untuk hadir bersama dalam:
 
 🎄 *IBADAH NATAL KELUARGA BESAR YAYASAN PAKSU* 🎄
 ✨ *Tema:* "CHRIST''S AMBASSADOR" (1 Petrus 2:9)

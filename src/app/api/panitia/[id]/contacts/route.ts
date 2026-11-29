@@ -27,7 +27,7 @@ export async function GET(
     const waveRes = await query('SELECT * FROM broadcast_waves WHERE id = $1', [waveId]);
     const wave = waveRes.rows[0] || null;
 
-    // Get assigned contacts with log for this wave
+    // Get assigned contacts with log for this wave (excluding those who declined or failed in earlier waves)
     const contactsRes = await query(`
       SELECT 
         r.id as recipient_id,
@@ -44,10 +44,16 @@ export async function GET(
       FROM recipients r
       LEFT JOIN broadcast_logs l ON l.recipient_id = r.id AND l.wave_id = $2
       WHERE r.assigned_committee_id = $1
+        AND NOT EXISTS (
+          SELECT 1 FROM broadcast_logs prev_l
+          WHERE prev_l.recipient_id = r.id
+            AND prev_l.wave_id < $2
+            AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
+        )
       ORDER BY r.id ASC
     `, [committeeId, waveId]);
 
-    // Also get quick stats for this panitia for this wave
+    // Also get quick stats for this panitia for this wave (only for active eligible recipients)
     const statsRes = await query(`
       SELECT 
         COUNT(r.id)::int as total,
@@ -60,13 +66,36 @@ export async function GET(
       FROM recipients r
       LEFT JOIN broadcast_logs l ON l.recipient_id = r.id AND l.wave_id = $2
       WHERE r.assigned_committee_id = $1
+        AND NOT EXISTS (
+          SELECT 1 FROM broadcast_logs prev_l
+          WHERE prev_l.recipient_id = r.id
+            AND prev_l.wave_id < $2
+            AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
+        )
     `, [committeeId, waveId]);
+
+    // Count contacts excluded from previous waves
+    const excludedRes = await query(`
+      SELECT COUNT(r.id)::int as count
+      FROM recipients r
+      WHERE r.assigned_committee_id = $1
+        AND EXISTS (
+          SELECT 1 FROM broadcast_logs prev_l
+          WHERE prev_l.recipient_id = r.id
+            AND prev_l.wave_id < $2
+            AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
+        )
+    `, [committeeId, waveId]);
+    const excluded = excludedRes.rows[0]?.count || 0;
 
     return NextResponse.json({
       success: true,
       panitia,
       wave,
-      stats: statsRes.rows[0],
+      stats: {
+        ...statsRes.rows[0],
+        excluded
+      },
       contacts: contactsRes.rows
     });
   } catch (error: any) {

@@ -14,9 +14,19 @@ export async function GET() {
         c.group_name as divisi_panitia,
         COALESCE(l1.status, 'Belum Terkirim') as status_wave1,
         COALESCE(l1.notes, '') as catatan_wave1,
-        COALESCE(l2.status, 'Belum Terkirim') as status_wave2,
+        CASE
+          WHEN l1.status = 'Konfirmasi Tidak Bisa Hadir' THEN 'Dilewati (Tidak Hadir di Wave 1)'
+          WHEN l1.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 1)'
+          ELSE COALESCE(l2.status, 'Belum Terkirim')
+        END as status_wave2,
         COALESCE(l2.notes, '') as catatan_wave2,
-        COALESCE(l3.status, 'Belum Terkirim') as status_wave3,
+        CASE
+          WHEN l1.status = 'Konfirmasi Tidak Bisa Hadir' THEN 'Dilewati (Tidak Hadir di Wave 1)'
+          WHEN l1.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 1)'
+          WHEN l2.status = 'Konfirmasi Tidak Bisa Hadir' THEN 'Dilewati (Tidak Hadir di Wave 2)'
+          WHEN l2.status = 'Tidak Terkirim' THEN 'Dilewati (Gagal di Wave 2)'
+          ELSE COALESCE(l3.status, 'Belum Terkirim')
+        END as status_wave3,
         COALESCE(l3.notes, '') as catatan_wave3
       FROM recipients r
       LEFT JOIN committee_members c ON c.id = r.assigned_committee_id

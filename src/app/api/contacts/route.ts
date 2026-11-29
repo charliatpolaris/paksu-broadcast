@@ -32,6 +32,16 @@ export async function GET(request: NextRequest) {
       conditions.push(`COALESCE(l.status, 'Belum Terkirim') = $${params.length}`);
     }
 
+    if (waveId > 1) {
+      params.push(waveId);
+      conditions.push(`NOT EXISTS (
+        SELECT 1 FROM broadcast_logs prev_l
+        WHERE prev_l.recipient_id = r.id
+          AND prev_l.wave_id < $${params.length}
+          AND prev_l.status IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim')
+      )`);
+    }
+
     const whereClause = conditions.join(' AND ');
 
     // Count query

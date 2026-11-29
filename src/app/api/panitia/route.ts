@@ -14,10 +14,28 @@ export async function GET() {
         COUNT(r.id)::int as total_assigned,
         COUNT(CASE WHEN l1.status != 'Belum Terkirim' AND l1.status IS NOT NULL THEN 1 END)::int as wave1_done,
         COUNT(CASE WHEN l1.status = 'Konfirmasi Hadir' THEN 1 END)::int as wave1_hadir,
-        COUNT(CASE WHEN l2.status != 'Belum Terkirim' AND l2.status IS NOT NULL THEN 1 END)::int as wave2_done,
-        COUNT(CASE WHEN l2.status = 'Konfirmasi Hadir' THEN 1 END)::int as wave2_hadir,
-        COUNT(CASE WHEN l3.status != 'Belum Terkirim' AND l3.status IS NOT NULL THEN 1 END)::int as wave3_done,
-        COUNT(CASE WHEN l3.status = 'Konfirmasi Hadir' THEN 1 END)::int as wave3_hadir
+        COUNT(CASE 
+          WHEN (l1.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l1.status IS NULL) 
+           AND l2.status != 'Belum Terkirim' AND l2.status IS NOT NULL 
+          THEN 1 
+        END)::int as wave2_done,
+        COUNT(CASE 
+          WHEN (l1.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l1.status IS NULL) 
+           AND l2.status = 'Konfirmasi Hadir' 
+          THEN 1 
+        END)::int as wave2_hadir,
+        COUNT(CASE 
+          WHEN (l1.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l1.status IS NULL) 
+           AND (l2.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l2.status IS NULL) 
+           AND l3.status != 'Belum Terkirim' AND l3.status IS NOT NULL 
+          THEN 1 
+        END)::int as wave3_done,
+        COUNT(CASE 
+          WHEN (l1.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l1.status IS NULL) 
+           AND (l2.status NOT IN ('Konfirmasi Tidak Bisa Hadir', 'Tidak Terkirim') OR l2.status IS NULL) 
+           AND l3.status = 'Konfirmasi Hadir' 
+          THEN 1 
+        END)::int as wave3_hadir
       FROM committee_members c
       LEFT JOIN recipients r ON r.assigned_committee_id = c.id
       LEFT JOIN broadcast_logs l1 ON l1.recipient_id = r.id AND l1.wave_id = 1
