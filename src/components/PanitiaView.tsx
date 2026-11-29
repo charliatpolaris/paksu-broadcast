@@ -22,6 +22,7 @@ interface ContactItem {
   status: string;
   notes: string;
   updated_at: string;
+  prev_hadir?: boolean;
 }
 
 interface WaveInfo {
@@ -107,8 +108,13 @@ export default function PanitiaView({
     window.open(waUrl, '_blank');
 
     if (contact.status === 'Belum Terkirim') {
-      updateStatus(contact.recipient_id, 'Terkirim Tidak Ada Respond', contact.notes);
-      showToast(`WhatsApp terbuka! Status ${contact.recipient_name} ditandai 'Terkirim'.`);
+      const newStatus = (activeWave > 1 && contact.prev_hadir) ? 'Konfirmasi Hadir' : 'Terkirim Tidak Ada Respond';
+      updateStatus(contact.recipient_id, newStatus, contact.notes);
+      if (newStatus === 'Konfirmasi Hadir') {
+        showToast(`WhatsApp terbuka! Status ${contact.recipient_name} otomatis 'Konfirmasi Hadir' (sesuai konfirmasi wave sebelumnya).`);
+      } else {
+        showToast(`WhatsApp terbuka! Status ${contact.recipient_name} ditandai 'Terkirim'.`);
+      }
     } else {
       showToast(`Membuka WhatsApp untuk ${contact.recipient_name}`);
     }
@@ -504,9 +510,16 @@ export default function PanitiaView({
                       {contact.no_urut || idx + 1}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-slate-900 text-base leading-tight truncate">
-                        {contact.recipient_name}
-                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-slate-900 text-base leading-tight truncate">
+                          {contact.recipient_name}
+                        </h3>
+                        {activeWave > 1 && contact.prev_hadir && contact.status === 'Belum Terkirim' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            ✨ Hadir di Wave sebelumnya
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-500">
                         <Phone className="w-3 h-3 text-slate-400 shrink-0" />
                         <span className="font-mono text-slate-700 font-medium">

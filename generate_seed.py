@@ -292,20 +292,16 @@ for idx, r in enumerate(recipients):
         f"VALUES ({rec_id}, 1, {panitia_id}, {escape_sql(status_w1)}, {escape_sql(notes_w1)});"
     )
     
-    # Auto-default Wave 2 & 3 to 'Konfirmasi Hadir' if Wave 1 confirmed Hadir
-    status_w2 = "Konfirmasi Hadir" if status_w1 == "Konfirmasi Hadir" else "Belum Terkirim"
-    status_w3 = "Konfirmasi Hadir" if status_w1 == "Konfirmasi Hadir" else "Belum Terkirim"
-
     # Insert Wave 2 log
     sql_lines.append(
         f"INSERT INTO broadcast_logs (recipient_id, wave_id, committee_id, status, notes) "
-        f"VALUES ({rec_id}, 2, {panitia_id}, {escape_sql(status_w2)}, '');"
+        f"VALUES ({rec_id}, 2, {panitia_id}, 'Belum Terkirim', '');"
     )
     
     # Insert Wave 3 log
     sql_lines.append(
         f"INSERT INTO broadcast_logs (recipient_id, wave_id, committee_id, status, notes) "
-        f"VALUES ({rec_id}, 3, {panitia_id}, {escape_sql(status_w3)}, '');"
+        f"VALUES ({rec_id}, 3, {panitia_id}, 'Belum Terkirim', '');"
     )
 
 sql_lines.append("COMMIT;")

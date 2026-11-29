@@ -66,52 +66,6 @@ export async function PATCH(
       RETURNING *
     `, [recipientId, waveId, committeeId || recipient.assigned_committee_id, status, notes || '', sentAt, now]);
 
-    const numericWaveId = parseInt(waveId.toString(), 10);
-
-    // Auto-propagate 'Konfirmasi Hadir' to subsequent waves as default value
-    if (numericWaveId === 1 && status === 'Konfirmasi Hadir') {
-      await query(`
-        UPDATE broadcast_logs
-        SET status = 'Konfirmasi Hadir', updated_at = $1
-        WHERE recipient_id = $2
-          AND wave_id IN (2, 3)
-          AND status = 'Belum Terkirim'
-      `, [now, recipientId]);
-    } else if (numericWaveId === 1 && status !== 'Konfirmasi Hadir') {
-      // Revert wave 2 & 3 if they only defaulted to 'Konfirmasi Hadir' from wave 1 (sent_at is NULL)
-      await query(`
-        UPDATE broadcast_logs
-        SET status = 'Belum Terkirim', updated_at = $1
-        WHERE recipient_id = $2
-          AND wave_id IN (2, 3)
-          AND status = 'Konfirmasi Hadir'
-          AND sent_at IS NULL
-      `, [now, recipientId]);
-    }
-
-    if (numericWaveId === 2 && status === 'Konfirmasi Hadir') {
-      await query(`
-        UPDATE broadcast_logs
-        SET status = 'Konfirmasi Hadir', updated_at = $1
-        WHERE recipient_id = $2
-          AND wave_id = 3
-          AND status = 'Belum Terkirim'
-      `, [now, recipientId]);
-    } else if (numericWaveId === 2 && status !== 'Konfirmasi Hadir') {
-      await query(`
-        UPDATE broadcast_logs
-        SET status = 'Belum Terkirim', updated_at = $1
-        WHERE recipient_id = $2
-          AND wave_id = 3
-          AND status = 'Konfirmasi Hadir'
-          AND sent_at IS NULL
-          AND NOT EXISTS (
-            SELECT 1 FROM broadcast_logs w1
-            WHERE w1.recipient_id = $2 AND w1.wave_id = 1 AND w1.status = 'Konfirmasi Hadir'
-          )
-      `, [now, recipientId]);
-    }
-
     return NextResponse.json({ success: true, log: result.rows[0] });
   } catch (error: any) {
     console.error('Error updating contact status:', error);
