@@ -164,7 +164,7 @@ export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalPr
         onClose();
       } else {
         setErrorMessage(
-          `Nama depan "${typedName}" tidak ditemukan dalam daftar 27 Panitia SK. Pastikan ejaan nama depan benar.`
+          `Nama depan "${typedName}" tidak ditemukan dalam daftar ${panitiaList.length || 26} Panitia SK. Pastikan ejaan nama depan benar.`
         );
       }
     } catch (err: any) {

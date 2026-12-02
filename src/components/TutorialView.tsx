@@ -83,7 +83,7 @@ export default function TutorialView({
             Cara Mengirim WhatsApp Broadcast Natal PAKSU 2026
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Panduan lengkap langkah demi langkah untuk 27 panitia. Dilengkapi simulasi interaktif untuk perangkat Smartphone (HP) dan WhatsApp Web (Laptop/PC).
+            Panduan lengkap langkah demi langkah untuk 26 panitia. Dilengkapi simulasi interaktif untuk perangkat Smartphone (HP) dan WhatsApp Web (Laptop/PC).
           </p>
         </div>
 

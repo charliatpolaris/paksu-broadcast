@@ -158,7 +158,7 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
   };
 
   const handleAutoBalance = async () => {
-    if (!confirm('Apakah Anda yakin ingin membagi rata 480 jemaat kepada 27 anggota panitia SK secara adil?')) {
+    if (!confirm(`Apakah Anda yakin ingin membagi rata ${totalCount || 480} jemaat kepada ${panitiaList.length || 26} anggota panitia SK secara adil?`)) {
       return;
     }
 
@@ -241,7 +241,7 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
               onClick={handleAutoBalance}
               disabled={autoBalancing}
               className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 transition"
-              title="Bagi rata penerima ke 27 panitia"
+              title={`Bagi rata penerima ke ${panitiaList.length || 26} panitia`}
             >
               <Shuffle className={`w-4 h-4 ${autoBalancing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Ratakan Pembagian</span>

@@ -165,7 +165,7 @@ export default function DashboardView({
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Pantau respon kehadiran jemaat dan progres pengiriman broadcast oleh 27 panitia.
+              Pantau respon kehadiran jemaat dan progres pengiriman broadcast oleh {dashboardData?.totalPanitia || 26} panitia.
             </p>
           </div>
 
@@ -250,7 +250,7 @@ export default function DashboardView({
             {selectedWave > 1 && (dashboardData?.totalExcluded || 0) > 0 ? (
               <span className="text-blue-600 font-medium">+{dashboardData.totalExcluded} dilewati</span>
             ) : (
-              '27 Panitia Ditugaskan'
+              `${dashboardData?.totalPanitia || 26} Panitia Ditugaskan`
             )}
           </div>
         </div>
