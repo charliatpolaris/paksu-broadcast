@@ -11,12 +11,14 @@ interface TutorialViewProps {
   onGoToPanitia: () => void;
   onOpenSignIn: () => void;
   signedInPanitia: any;
+  isGuest?: boolean;
 }
 
 export default function TutorialView({
   onGoToPanitia,
   onOpenSignIn,
   signedInPanitia,
+  isGuest = false,
 }: TutorialViewProps) {
   // Device mode: mobile vs desktop
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'desktop'>('mobile');
@@ -88,7 +90,11 @@ export default function TutorialView({
         </div>
 
         <div className="flex items-center gap-2">
-          {signedInPanitia ? (
+          {isGuest ? (
+            <span className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+              Mode Tamu (Hanya Lihat)
+            </span>
+          ) : signedInPanitia ? (
             <button
               onClick={onGoToPanitia}
               className="flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition"

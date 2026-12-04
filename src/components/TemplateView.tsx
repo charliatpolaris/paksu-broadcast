@@ -11,7 +11,7 @@ interface WaveTemplate {
   default_message_template: string;
 }
 
-export default function TemplateView() {
+export default function TemplateView({ isGuest = false }: { isGuest?: boolean }) {
   const [waves, setWaves] = useState<WaveTemplate[]>([]);
   const [activeWaveId, setActiveWaveId] = useState<number>(1);
   const [loading, setLoading] = useState(false);
@@ -102,14 +102,20 @@ export default function TemplateView() {
             </p>
           </div>
 
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition"
-          >
-            {savedSuccess ? <Check className="w-4 h-4 text-emerald-400" /> : <Save className="w-4 h-4" />}
-            <span>{savedSuccess ? 'Tersimpan ke Database' : saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
-          </button>
+          {!isGuest ? (
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition"
+            >
+              {savedSuccess ? <Check className="w-4 h-4 text-emerald-400" /> : <Save className="w-4 h-4" />}
+              <span>{savedSuccess ? 'Tersimpan ke Database' : saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+            </button>
+          ) : (
+            <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+              Mode Tamu (Hanya Lihat)
+            </span>
+          )}
         </div>
 
         {/* Wave Tabs */}
@@ -173,8 +179,9 @@ export default function TemplateView() {
             <input
               type="text"
               value={currentTitle}
-              onChange={(e) => setCurrentTitle(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:bg-white"
+              readOnly={isGuest}
+              onChange={(e) => !isGuest && setCurrentTitle(e.target.value)}
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 focus:outline-none ${isGuest ? 'cursor-default opacity-80' : 'focus:border-slate-400 focus:bg-white'}`}
             />
           </div>
 
@@ -183,40 +190,44 @@ export default function TemplateView() {
             <input
               type="text"
               value={currentDate}
-              onChange={(e) => setCurrentDate(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:bg-white"
+              readOnly={isGuest}
+              onChange={(e) => !isGuest && setCurrentDate(e.target.value)}
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-base sm:text-sm text-slate-900 focus:outline-none ${isGuest ? 'cursor-default opacity-80' : 'focus:border-slate-400 focus:bg-white'}`}
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-bold text-slate-500 uppercase">Isi Pesan WhatsApp</label>
-              <span className="text-[11px] text-slate-400">Variabel dinamis:</span>
+              {!isGuest && <span className="text-[11px] text-slate-400">Variabel dinamis:</span>}
             </div>
 
             {/* Placeholder Pills */}
-            <div className="flex flex-wrap gap-1.5 mb-2.5">
-              <button
-                type="button"
-                onClick={() => handleInsertPlaceholder('{nama}')}
-                className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-mono font-semibold border border-blue-200 transition"
-              >
-                + &#123;nama&#125; (Nama Jemaat)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInsertPlaceholder('{panitia}')}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono font-semibold border border-slate-200 transition"
-              >
-                + &#123;panitia&#125; (Nama Panitia)
-              </button>
-            </div>
+            {!isGuest && (
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleInsertPlaceholder('{nama}')}
+                  className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-mono font-semibold border border-blue-200 transition"
+                >
+                  + &#123;nama&#125; (Nama Jemaat)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertPlaceholder('{panitia}')}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono font-semibold border border-slate-200 transition"
+                >
+                  + &#123;panitia&#125; (Nama Panitia)
+                </button>
+              </div>
+            )}
 
             <textarea
               rows={14}
               value={currentTemplate}
-              onChange={(e) => setCurrentTemplate(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:bg-white font-mono leading-relaxed"
+              readOnly={isGuest}
+              onChange={(e) => !isGuest && setCurrentTemplate(e.target.value)}
+              className={`w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-base sm:text-sm text-slate-900 focus:outline-none font-mono leading-relaxed ${isGuest ? 'cursor-default opacity-90' : 'focus:border-slate-400 focus:bg-white'}`}
             />
           </div>
         </div>

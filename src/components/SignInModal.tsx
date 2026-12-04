@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, User, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, User, AlertCircle, CheckCircle2, ArrowRight, Eye } from 'lucide-react';
 
 interface PanitiaMember {
   id: number;
@@ -15,9 +15,10 @@ interface SignInModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSignIn: (panitia: PanitiaMember) => void;
+  onGuestSignIn: () => void;
 }
 
-export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalProps) {
+export default function SignInModal({ isOpen, onClose, onSignIn, onGuestSignIn }: SignInModalProps) {
   const [typedName, setTypedName] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -264,7 +265,7 @@ export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalPr
           )}
 
           {/* Submit Button */}
-          <div className="pt-2">
+          <div className="pt-2 space-y-3">
             <button
               type="submit"
               disabled={loading || !typedName.trim()}
@@ -272,6 +273,21 @@ export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalPr
             >
               <span>{loading ? 'Memeriksa...' : 'Masuk ke Portal'}</span>
               {!loading && <ArrowRight className="w-4 h-4" />}
+            </button>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="shrink mx-3 text-[11px] text-slate-400 font-medium">atau</span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+
+            <button
+              type="button"
+              onClick={onGuestSignIn}
+              className="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2"
+            >
+              <Eye className="w-4 h-4 text-slate-500" />
+              <span>Akses sebagai Tamu (Lihat Saja)</span>
             </button>
           </div>
         </form>

@@ -34,12 +34,14 @@ interface ActivityItem {
 
 interface DashboardViewProps {
   signedInPanitia: any;
+  isGuest?: boolean;
   onSelectPanitia: (panitia: any) => void;
   onOpenFlyer: () => void;
 }
 
 export default function DashboardView({
   signedInPanitia,
+  isGuest = false,
   onSelectPanitia,
   onOpenFlyer
 }: DashboardViewProps) {
@@ -465,14 +467,16 @@ export default function DashboardView({
                     </div>
 
                     <div className="flex items-center gap-1.5 ml-2">
-                      <button
-                        onClick={() => handleNudgePanitia(panitia)}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition text-xs font-medium flex items-center gap-1"
-                        title="Ingatkan Panitia via WhatsApp"
-                      >
-                        <Send className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="hidden md:inline">Nudge</span>
-                      </button>
+                      {!isGuest && (
+                        <button
+                          onClick={() => handleNudgePanitia(panitia)}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition text-xs font-medium flex items-center gap-1"
+                          title="Ingatkan Panitia via WhatsApp"
+                        >
+                          <Send className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="hidden md:inline">Nudge</span>
+                        </button>
+                      )}
 
                       <button
                         onClick={() => handleExpandPanitia(panitia.id)}

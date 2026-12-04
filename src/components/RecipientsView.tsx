@@ -22,10 +22,11 @@ interface RecipientItem {
 
 interface RecipientsViewProps {
   signedInPanitia: any;
+  isGuest?: boolean;
   onOpenSignIn: () => void;
 }
 
-export default function RecipientsView({ signedInPanitia, onOpenSignIn }: RecipientsViewProps) {
+export default function RecipientsView({ signedInPanitia, isGuest = false, onOpenSignIn }: RecipientsViewProps) {
   const [contacts, setContacts] = useState<RecipientItem[]>([]);
   const [panitiaList, setPanitiaList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -231,21 +232,25 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition"
-            >
-              <Plus className="w-4 h-4" /> Tambah Jemaat
-            </button>
-            <button
-              onClick={handleAutoBalance}
-              disabled={autoBalancing}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 transition"
-              title={`Bagi rata penerima ke ${panitiaList.length || 26} panitia`}
-            >
-              <Shuffle className={`w-4 h-4 ${autoBalancing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Ratakan Pembagian</span>
-            </button>
+            {!isGuest && (
+              <>
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition"
+                >
+                  <Plus className="w-4 h-4" /> Tambah Jemaat
+                </button>
+                <button
+                  onClick={handleAutoBalance}
+                  disabled={autoBalancing}
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 transition"
+                  title={`Bagi rata penerima ke ${panitiaList.length || 26} panitia`}
+                >
+                  <Shuffle className={`w-4 h-4 ${autoBalancing ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Ratakan Pembagian</span>
+                </button>
+              </>
+            )}
             <a
               href="/api/export"
               download
@@ -378,26 +383,30 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">PIC Panitia</span>
-                      <select
-                        value={contact.assigned_committee_id || ''}
-                        onChange={(e) => handleReassign(contact.id, e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:outline-none"
-                      >
-                        <option value="">Belum Ditugaskan</option>
-                        {panitiaList.map((p) => (
-                          <option key={p.id} value={p.id.toString()}>
-                            {p.name}
-                          </option>
-                        ))}
-                      </select>
+                      {isGuest ? (
+                        <div className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-700 truncate">
+                          {contact.committee_name || 'Belum Ditugaskan'}
+                        </div>
+                      ) : (
+                        <select
+                          value={contact.assigned_committee_id || ''}
+                          onChange={(e) => handleReassign(contact.id, e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:outline-none"
+                        >
+                          <option value="">Belum Ditugaskan</option>
+                          {panitiaList.map((p) => (
+                            <option key={p.id} value={p.id.toString()}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </div>
 
                     <div>
                       <span className="text-[10px] text-slate-400 font-bold uppercase block mb-0.5">Status Wave {selectedWave}</span>
-                      <select
-                        value={contact.status}
-                        onChange={(e) => handleUpdateStatus(contact, e.target.value)}
-                        className={`w-full text-xs font-semibold rounded-lg px-2 py-1.5 border focus:outline-none ${
+                      {isGuest ? (
+                        <div className={`text-xs font-semibold rounded-lg px-2 py-1.5 border truncate ${
                           contact.status === 'Konfirmasi Hadir'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                             : contact.status === 'Konfirmasi Tidak Bisa Hadir'
@@ -405,14 +414,30 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
                             : contact.status === 'Terkirim Tidak Ada Respond'
                             ? 'bg-amber-50 text-amber-800 border-amber-300'
                             : 'bg-slate-50 text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        <option value="Belum Terkirim">⚪ Belum</option>
-                        <option value="Terkirim Tidak Ada Respond">🟡 Terkirim</option>
-                        <option value="Konfirmasi Hadir">🟢 Hadir</option>
-                        <option value="Konfirmasi Tidak Bisa Hadir">🔴 Tdk Hadir</option>
-                        <option value="Tidak Terkirim">⛔ Gagal</option>
-                      </select>
+                        }`}>
+                          {contact.status}
+                        </div>
+                      ) : (
+                        <select
+                          value={contact.status}
+                          onChange={(e) => handleUpdateStatus(contact, e.target.value)}
+                          className={`w-full text-xs font-semibold rounded-lg px-2 py-1.5 border focus:outline-none ${
+                            contact.status === 'Konfirmasi Hadir'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                              : contact.status === 'Konfirmasi Tidak Bisa Hadir'
+                              ? 'bg-rose-50 text-rose-800 border-rose-300'
+                              : contact.status === 'Terkirim Tidak Ada Respond'
+                              ? 'bg-amber-50 text-amber-800 border-amber-300'
+                              : 'bg-slate-50 text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          <option value="Belum Terkirim">⚪ Belum</option>
+                          <option value="Terkirim Tidak Ada Respond">🟡 Terkirim</option>
+                          <option value="Konfirmasi Hadir">🟢 Hadir</option>
+                          <option value="Konfirmasi Tidak Bisa Hadir">🔴 Tdk Hadir</option>
+                          <option value="Tidak Terkirim">⛔ Gagal</option>
+                        </select>
+                      )}
                     </div>
                   </div>
 
@@ -470,14 +495,18 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
 
                       <td className="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">
                         {contact.phone_clean ? (
-                          <a
-                            href={`https://wa.me/${contact.phone_clean}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="hover:underline hover:text-emerald-600"
-                          >
-                            +{contact.phone_clean}
-                          </a>
+                          isGuest ? (
+                            <span>+{contact.phone_clean}</span>
+                          ) : (
+                            <a
+                              href={`https://wa.me/${contact.phone_clean}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="hover:underline hover:text-emerald-600"
+                            >
+                              +{contact.phone_clean}
+                            </a>
+                          )
                         ) : (
                           <span className="text-slate-300">-</span>
                         )}
@@ -485,26 +514,30 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
 
                       {/* Panitia Assignment */}
                       <td className="px-4 py-3">
-                        <select
-                          value={contact.assigned_committee_id || ''}
-                          onChange={(e) => handleReassign(contact.id, e.target.value)}
-                          className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-400 cursor-pointer max-w-[160px] truncate"
-                        >
-                          <option value="">Belum Ditugaskan</option>
-                          {panitiaList.map((p) => (
-                            <option key={p.id} value={p.id.toString()}>
-                              {p.name}
-                            </option>
-                          ))}
-                        </select>
+                        {isGuest ? (
+                          <span className="text-xs text-slate-700 font-medium">
+                            {contact.committee_name || <span className="text-slate-400">Belum Ditugaskan</span>}
+                          </span>
+                        ) : (
+                          <select
+                            value={contact.assigned_committee_id || ''}
+                            onChange={(e) => handleReassign(contact.id, e.target.value)}
+                            className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-slate-400 cursor-pointer max-w-[160px] truncate"
+                          >
+                            <option value="">Belum Ditugaskan</option>
+                            {panitiaList.map((p) => (
+                              <option key={p.id} value={p.id.toString()}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                       </td>
 
                       {/* Status Dropdown */}
                       <td className="px-4 py-3">
-                        <select
-                          value={contact.status}
-                          onChange={(e) => handleUpdateStatus(contact, e.target.value)}
-                          className={`text-xs font-semibold rounded-lg px-2.5 py-1 border focus:outline-none cursor-pointer ${
+                        {isGuest ? (
+                          <span className={`inline-block text-xs font-semibold rounded-lg px-2.5 py-1 border ${
                             contact.status === 'Konfirmasi Hadir'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                               : contact.status === 'Konfirmasi Tidak Bisa Hadir'
@@ -512,14 +545,30 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
                               : contact.status === 'Terkirim Tidak Ada Respond'
                               ? 'bg-amber-50 text-amber-800 border-amber-300'
                               : 'bg-slate-50 text-slate-700 border-slate-200'
-                          }`}
-                        >
-                          <option value="Belum Terkirim">⚪ Belum Terkirim</option>
-                          <option value="Terkirim Tidak Ada Respond">🟡 Terkirim Tidak Ada Respond</option>
-                          <option value="Konfirmasi Hadir">🟢 Konfirmasi Hadir</option>
-                          <option value="Konfirmasi Tidak Bisa Hadir">🔴 Konfirmasi Tidak Bisa Hadir</option>
-                          <option value="Tidak Terkirim">⛔ Tidak Terkirim (Gagal)</option>
-                        </select>
+                          }`}>
+                            {contact.status}
+                          </span>
+                        ) : (
+                          <select
+                            value={contact.status}
+                            onChange={(e) => handleUpdateStatus(contact, e.target.value)}
+                            className={`text-xs font-semibold rounded-lg px-2.5 py-1 border focus:outline-none cursor-pointer ${
+                              contact.status === 'Konfirmasi Hadir'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                : contact.status === 'Konfirmasi Tidak Bisa Hadir'
+                                ? 'bg-rose-50 text-rose-800 border-rose-300'
+                                : contact.status === 'Terkirim Tidak Ada Respond'
+                                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                : 'bg-slate-50 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            <option value="Belum Terkirim">⚪ Belum Terkirim</option>
+                            <option value="Terkirim Tidak Ada Respond">🟡 Terkirim Tidak Ada Respond</option>
+                            <option value="Konfirmasi Hadir">🟢 Konfirmasi Hadir</option>
+                            <option value="Konfirmasi Tidak Bisa Hadir">🔴 Konfirmasi Tidak Bisa Hadir</option>
+                            <option value="Tidak Terkirim">⛔ Tidak Terkirim (Gagal)</option>
+                          </select>
+                        )}
                       </td>
 
                       {/* Notes Field */}

@@ -13,12 +13,18 @@ import FlyerModal from '../components/FlyerModal';
 export default function Home() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'panitia' | 'recipients' | 'templates' | 'tutorial'>('dashboard');
   const [signedInPanitia, setSignedInPanitia] = useState<any>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isFlyerOpen, setIsFlyerOpen] = useState(false);
 
-  // Restore saved sign-in from localStorage
+  // Restore saved sign-in or guest mode from localStorage
   useEffect(() => {
     try {
+      const savedGuest = localStorage.getItem('paksu_is_guest');
+      if (savedGuest === 'true') {
+        setIsGuest(true);
+        return;
+      }
       const saved = localStorage.getItem('paksu_signed_in_panitia');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -30,8 +36,10 @@ export default function Home() {
   }, []);
 
   const handleSignIn = (panitia: any) => {
+    setIsGuest(false);
     setSignedInPanitia(panitia);
     try {
+      localStorage.removeItem('paksu_is_guest');
       localStorage.setItem('paksu_signed_in_panitia', JSON.stringify(panitia));
     } catch (e) {
       console.error(e);
@@ -39,16 +47,37 @@ export default function Home() {
     setActiveTab('panitia');
   };
 
-  const handleSignOut = () => {
+  const handleGuestSignIn = () => {
     setSignedInPanitia(null);
+    setIsGuest(true);
     try {
       localStorage.removeItem('paksu_signed_in_panitia');
+      localStorage.setItem('paksu_is_guest', 'true');
     } catch (e) {
       console.error(e);
+    }
+    setIsSignInOpen(false);
+    if (activeTab === 'panitia') {
+      setActiveTab('dashboard');
+    }
+  };
+
+  const handleSignOut = () => {
+    setSignedInPanitia(null);
+    setIsGuest(false);
+    try {
+      localStorage.removeItem('paksu_signed_in_panitia');
+      localStorage.removeItem('paksu_is_guest');
+    } catch (e) {
+      console.error(e);
+    }
+    if (activeTab === 'panitia') {
+      setActiveTab('dashboard');
     }
   };
 
   const handleSelectPanitiaFromDashboard = (panitia: any) => {
+    if (isGuest) return;
     if (signedInPanitia && signedInPanitia.id === panitia.id) {
       setActiveTab('panitia');
     } else if (!signedInPanitia) {
@@ -62,13 +91,16 @@ export default function Home() {
       <Header
         activeTab={activeTab}
         setActiveTab={(tab) => {
-          if (tab === 'panitia' && !signedInPanitia) {
+          if (tab === 'panitia' && isGuest) {
+            setActiveTab('dashboard');
+          } else if (tab === 'panitia' && !signedInPanitia) {
             setIsSignInOpen(true);
           } else {
             setActiveTab(tab);
           }
         }}
         signedInPanitia={signedInPanitia}
+        isGuest={isGuest}
         onOpenSignIn={() => setIsSignInOpen(true)}
         onSignOut={handleSignOut}
         onOpenFlyer={() => setIsFlyerOpen(true)}
@@ -79,33 +111,38 @@ export default function Home() {
         <div className={activeTab === 'dashboard' ? 'block animate-fade-in' : 'hidden'}>
           <DashboardView
             signedInPanitia={signedInPanitia}
+            isGuest={isGuest}
             onSelectPanitia={handleSelectPanitiaFromDashboard}
             onOpenFlyer={() => setIsFlyerOpen(true)}
           />
         </div>
 
-        <div className={activeTab === 'panitia' ? 'block animate-fade-in' : 'hidden'}>
-          <PanitiaView
-            signedInPanitia={signedInPanitia}
-            onOpenSignIn={() => setIsSignInOpen(true)}
-            onOpenFlyer={() => setIsFlyerOpen(true)}
-          />
-        </div>
+        {!isGuest && (
+          <div className={activeTab === 'panitia' ? 'block animate-fade-in' : 'hidden'}>
+            <PanitiaView
+              signedInPanitia={signedInPanitia}
+              onOpenSignIn={() => setIsSignInOpen(true)}
+              onOpenFlyer={() => setIsFlyerOpen(true)}
+            />
+          </div>
+        )}
 
         <div className={activeTab === 'recipients' ? 'block animate-fade-in' : 'hidden'}>
           <RecipientsView
             signedInPanitia={signedInPanitia}
+            isGuest={isGuest}
             onOpenSignIn={() => setIsSignInOpen(true)}
           />
         </div>
 
         <div className={activeTab === 'templates' ? 'block animate-fade-in' : 'hidden'}>
-          <TemplateView />
+          <TemplateView isGuest={isGuest} />
         </div>
 
         <div className={activeTab === 'tutorial' ? 'block animate-fade-in' : 'hidden'}>
           <TutorialView
             onGoToPanitia={() => {
+              if (isGuest) return;
               if (!signedInPanitia) {
                 setIsSignInOpen(true);
               } else {
@@ -114,6 +151,7 @@ export default function Home() {
             }}
             onOpenSignIn={() => setIsSignInOpen(true)}
             signedInPanitia={signedInPanitia}
+            isGuest={isGuest}
           />
         </div>
       </main>
@@ -123,6 +161,7 @@ export default function Home() {
         isOpen={isSignInOpen}
         onClose={() => setIsSignInOpen(false)}
         onSignIn={handleSignIn}
+        onGuestSignIn={handleGuestSignIn}
       />
 
       {/* Flyer Modal */}

@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Send, BarChart3, Users, FileText, Image as ImageIcon, User, LogOut, ChevronRight, BookOpen } from 'lucide-react';
+import { Send, BarChart3, Users, FileText, Image as ImageIcon, User, LogOut, ChevronRight, BookOpen, Eye } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: 'panitia' | 'dashboard' | 'recipients' | 'templates' | 'tutorial';
   setActiveTab: (tab: 'panitia' | 'dashboard' | 'recipients' | 'templates' | 'tutorial') => void;
   signedInPanitia: { id: number; name: string; group_name: string } | null;
+  isGuest?: boolean;
   onOpenSignIn: () => void;
   onSignOut: () => void;
   onOpenFlyer: () => void;
@@ -16,6 +17,7 @@ export default function Header({
   activeTab,
   setActiveTab,
   signedInPanitia,
+  isGuest = false,
   onOpenSignIn,
   onSignOut,
   onOpenFlyer,
@@ -94,20 +96,22 @@ export default function Header({
               <span>Monitoring Progres</span>
             </button>
 
-            <button
-              onClick={() => setActiveTab('panitia')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition relative ${
-                activeTab === 'panitia'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Send className="w-4 h-4" />
-              <span>Kirim Pesan (Tugas Saya)</span>
-              {!signedInPanitia && (
-                <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
-              )}
-            </button>
+            {!isGuest && (
+              <button
+                onClick={() => setActiveTab('panitia')}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition relative ${
+                  activeTab === 'panitia'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Send className="w-4 h-4" />
+                <span>Kirim Pesan (Tugas Saya)</span>
+                {!signedInPanitia && (
+                  <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
+                )}
+              </button>
+            )}
 
             <button
               onClick={() => setActiveTab('recipients')}
@@ -167,6 +171,23 @@ export default function Header({
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
+            ) : isGuest ? (
+              <div className="flex items-center space-x-2 bg-amber-50/90 border border-amber-200 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-[10px]">
+                  <Eye className="w-3.5 h-3.5" />
+                </div>
+                <div className="text-left text-xs">
+                  <div className="font-semibold text-amber-950 leading-tight">Tamu</div>
+                  <div className="text-[10px] text-amber-700 hidden sm:block">Mode Lihat Saja</div>
+                </div>
+                <button
+                  onClick={onSignOut}
+                  className="ml-0.5 p-1 text-amber-600 hover:text-rose-600 hover:bg-amber-100 rounded transition"
+                  title="Keluar dari mode tamu"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
             ) : (
               <button
                 onClick={onOpenSignIn}
@@ -195,22 +216,24 @@ export default function Header({
           <span className="text-[10px] mt-0.5">Monitoring</span>
         </button>
 
-        <button
-          onClick={() => setActiveTab('panitia')}
-          className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition relative ${
-            activeTab === 'panitia'
-              ? 'text-emerald-700 font-bold'
-              : 'text-slate-400 hover:text-slate-600 font-medium'
-          }`}
-        >
-          <div className="relative">
-            <Send className={`w-5 h-5 ${activeTab === 'panitia' ? 'text-emerald-600' : 'text-slate-400'}`} />
-            {!signedInPanitia && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
-            )}
-          </div>
-          <span className="text-[10px] mt-0.5">Kirim WA</span>
-        </button>
+        {!isGuest && (
+          <button
+            onClick={() => setActiveTab('panitia')}
+            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition relative ${
+              activeTab === 'panitia'
+                ? 'text-emerald-700 font-bold'
+                : 'text-slate-400 hover:text-slate-600 font-medium'
+            }`}
+          >
+            <div className="relative">
+              <Send className={`w-5 h-5 ${activeTab === 'panitia' ? 'text-emerald-600' : 'text-slate-400'}`} />
+              {!signedInPanitia && (
+                <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
+              )}
+            </div>
+            <span className="text-[10px] mt-0.5">Kirim WA</span>
+          </button>
+        )}
 
         <button
           onClick={() => setActiveTab('recipients')}
