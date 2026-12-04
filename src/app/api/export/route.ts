@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import * as XLSX from 'xlsx';
 import { query } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,6 @@ export async function GET() {
       ORDER BY r.id ASC
     `);
 
-    // Build CSV
     const headers = [
       'No',
       'Nama Jemaat/Alumni',
@@ -51,33 +51,48 @@ export async function GET() {
       'Catatan Blast 3'
     ];
 
-    const escapeCsv = (str: any) => {
-      if (str === null || str === undefined) return '""';
-      const s = String(str).replace(/"/g, '""');
-      return `"${s}"`;
-    };
+    const dataRows = res.rows.map(row => [
+      row.no_urut ?? '',
+      row.nama ?? '',
+      row.nomor_hp ? String(row.nomor_hp) : '',
+      row.panitia_pic ?? '',
+      row.divisi_panitia ?? '',
+      row.status_wave1 ?? '',
+      row.catatan_wave1 ?? '',
+      row.status_wave2 ?? '',
+      row.catatan_wave2 ?? '',
+      row.status_wave3 ?? '',
+      row.catatan_wave3 ?? ''
+    ]);
 
-    const rows = res.rows.map(row => [
-      escapeCsv(row.no_urut),
-      escapeCsv(row.nama),
-      escapeCsv(row.nomor_hp ? `'${row.nomor_hp}` : ''),
-      escapeCsv(row.panitia_pic),
-      escapeCsv(row.divisi_panitia),
-      escapeCsv(row.status_wave1),
-      escapeCsv(row.catatan_wave1),
-      escapeCsv(row.status_wave2),
-      escapeCsv(row.catatan_wave2),
-      escapeCsv(row.status_wave3),
-      escapeCsv(row.catatan_wave3)
-    ].join(','));
+    const worksheetData = [headers, ...dataRows];
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
 
-    const csvContent = [headers.join(','), ...rows].join('\r\n');
+    // Set readable column widths
+    worksheet['!cols'] = [
+      { wch: 6 },   // No
+      { wch: 30 },  // Nama Jemaat/Alumni
+      { wch: 16 },  // No WhatsApp
+      { wch: 26 },  // Panitia PIC
+      { wch: 14 },  // Divisi Panitia
+      { wch: 28 },  // Status Blast 1
+      { wch: 24 },  // Catatan Blast 1
+      { wch: 32 },  // Status Blast 2
+      { wch: 24 },  // Catatan Blast 2
+      { wch: 32 },  // Status Blast 3
+      { wch: 24 }   // Catatan Blast 3
+    ];
 
-    return new Response(csvContent, {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Monitoring Broadcast');
+
+    const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+    return new Response(excelBuffer, {
       status: 200,
       headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="Monitoring_WA_Blast_Natal_PAKSU_2026.csv"'
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': 'attachment; filename="Monitoring_WA_Blast_Natal_PAKSU_2026.xlsx"'
       }
     });
   } catch (error: any) {

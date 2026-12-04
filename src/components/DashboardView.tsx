@@ -175,7 +175,7 @@ export default function DashboardView({
               download
               className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition"
             >
-              <Download className="w-4 h-4" /> Export CSV (Excel)
+              <Download className="w-4 h-4" /> Export Excel (.xlsx)
             </a>
             <button
               onClick={() => fetchDashboard(selectedWave)}

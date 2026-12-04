@@ -250,7 +250,7 @@ export default function RecipientsView({ signedInPanitia, onOpenSignIn }: Recipi
               href="/api/export"
               download
               className="p-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl transition"
-              title="Download CSV"
+              title="Download Excel (.xlsx)"
             >
               <Download className="w-4 h-4" />
             </a>
