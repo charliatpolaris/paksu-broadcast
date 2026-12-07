@@ -47,7 +47,7 @@ export async function GET() {
       'Catatan Blast 1',
       'Status Blast 2 (29 Nov)',
       'Catatan Blast 2',
-      'Status Blast 3 (6 Des)',
+      'Status Blast 3 (9 Des)',
       'Catatan Blast 3'
     ];
 

@@ -125,21 +125,19 @@ Panitia Natal PAKSU 2026"""
     },
     {
         "wave_number": 3,
-        "title": "Blast 3 - Final Countdown & H-6 Acara",
-        "scheduled_date": "6 Desember 2026",
+        "title": "Blast 3 - Final Reminder & H-3 Acara",
+        "scheduled_date": "9 Desember 2026",
         "template": """Shalom Kak/Bang {nama},
 
-H-6 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
+H-3 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
 
-Kami sangat menantikan kehadiran Kak/Bang {nama} pada:
+Sekadar mengingatkan kembali agar tidak terlewat, acara kita akan dilaksanakan pada:
 📅 *Sabtu, 12 Desember 2026*
 ⏰ *Pukul 17.00 WIB* (Open Gate 16.30 WIB)
 📍 *Gedung Seminar AB UKI Jakarta Timur*
 Maps: https://maps.google.com/?q=Gedung+Seminar+AB+UKI+Jakarta+Timur
 
-Mari kita bersama memuji, bersyukur, dan merayakan kelahiran Sang Juru Selamat dalam persekutuan kasih.
-
-Sampai jumpa di hari Sabtu nanti ya Kak/Bang! Tuhan Yesus memberkati selalu. 🙏❤️
+Jangan lupa catat waktunya ya Kak/Bang. Sampai jumpa di hari Sabtu nanti, Tuhan Yesus memberkati selalu! 🙏❤️
 
 Salam hangat,
 *{panitia}*

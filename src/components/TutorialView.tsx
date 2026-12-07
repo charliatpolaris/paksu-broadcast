@@ -594,7 +594,7 @@ export default function TutorialView({
               Pilih Gelombang Broadcast (Wave)
             </h4>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Tersedia 3 gelombang terencana: <strong>Wave 1 (22 Nov - Undangan Awal)</strong>, <strong>Wave 2 (29 Nov - Reminder)</strong>, dan <strong>Wave 3 (6 Des - Final H-6)</strong>. Pilih gelombang yang sedang berlangsung di tab atas.
+              Tersedia 3 gelombang terencana: <strong>Wave 1 (22 Nov - Undangan Awal)</strong>, <strong>Wave 2 (29 Nov - Reminder)</strong>, dan <strong>Wave 3 (9 Des - Final Reminder H-3)</strong>. Pilih gelombang yang sedang berlangsung di tab atas.
             </p>
           </div>
 

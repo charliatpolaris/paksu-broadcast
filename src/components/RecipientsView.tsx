@@ -276,7 +276,7 @@ export default function RecipientsView({ signedInPanitia, isGuest = false, onOpe
             >
               <option value="1">Wave 1 (22 Nov - Undangan Awal)</option>
               <option value="2">Wave 2 (29 Nov - Reminder)</option>
-              <option value="3">Wave 3 (6 Des - Final Countdown)</option>
+              <option value="3">Wave 3 (9 Des - Final Reminder)</option>
             </select>
           </div>
 
