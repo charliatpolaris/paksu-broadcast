@@ -354,7 +354,7 @@ export default function PanitiaView({
               }`}
             >
               <div className={`text-[10px] uppercase font-bold ${activeWave === 3 ? 'text-slate-300' : 'text-slate-400'}`}>
-                Wave 3 • 10 Des
+                Wave 3 • 11 Des
               </div>
               <div className="font-semibold text-xs mt-0.5 truncate">Final Reminder</div>
             </button>

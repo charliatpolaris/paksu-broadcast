@@ -125,8 +125,8 @@ export default function FlyerModal({ isOpen, onClose }: FlyerModalProps) {
                   <span className="font-mono font-bold text-slate-600">29 Nov 2026</span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded bg-white border border-slate-200">
-                  <span className="font-medium text-slate-800">Wave 3: Final Reminder H-2</span>
-                  <span className="font-mono font-bold text-slate-600">10 Des 2026</span>
+                  <span className="font-medium text-slate-800">Wave 3: Final Reminder H-1</span>
+                  <span className="font-mono font-bold text-slate-600">11 Des 2026</span>
                 </div>
               </div>
             </div>

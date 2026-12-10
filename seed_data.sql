@@ -74,9 +74,9 @@ Mengingatkan kembali undangan Ibadah Natal Keluarga Besar PAKSU yang akan diadak
 Salam kasih,
 *{panitia}*
 Panitia Natal PAKSU 2026');
-INSERT INTO broadcast_waves (wave_number, title, scheduled_date, default_message_template) VALUES (3, 'Blast 3 - Final Reminder & H-2 Acara', '10 Desember 2026', 'Shalom Kak/Bang {nama},
+INSERT INTO broadcast_waves (wave_number, title, scheduled_date, default_message_template) VALUES (3, 'Blast 3 - Final Reminder & H-1 Acara', '11 Desember 2026', 'Shalom Kak/Bang {nama},
 
-H-2 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
+H-1 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
 
 Sekadar mengingatkan kembali agar tidak terlewat, acara kita akan dilaksanakan pada:
 📅 *Sabtu, 12 Desember 2026*
