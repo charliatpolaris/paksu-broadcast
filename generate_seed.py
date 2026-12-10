@@ -125,11 +125,11 @@ Panitia Natal PAKSU 2026"""
     },
     {
         "wave_number": 3,
-        "title": "Blast 3 - Final Reminder & H-3 Acara",
-        "scheduled_date": "9 Desember 2026",
+        "title": "Blast 3 - Final Reminder & H-2 Acara",
+        "scheduled_date": "10 Desember 2026",
         "template": """Shalom Kak/Bang {nama},
 
-H-3 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
+H-2 Menuju Ibadah Natal Keluarga Besar Yayasan PAKSU! 🎄✨
 
 Sekadar mengingatkan kembali agar tidak terlewat, acara kita akan dilaksanakan pada:
 📅 *Sabtu, 12 Desember 2026*
